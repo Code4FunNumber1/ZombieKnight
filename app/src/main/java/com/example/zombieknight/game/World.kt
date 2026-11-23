@@ -13,7 +13,9 @@ class World(val input: Input) {
     val portals = mutableListOf<Portal>()
     val bullets = mutableListOf<Bullet>()
     val rubies = mutableListOf<Ruby>()
+    val zombies = mutableListOf<Zombie>()
     lateinit var rubyMaker : RubyMaker
+    lateinit var player : Player
     private val background = Assets.image("background.png")
 
     private val screen = Rect(Vec2(0f, 0f), Vec2(Entity.WINDOW_WIDTH, Entity.WINDOW_HEIGHT))
@@ -36,6 +38,12 @@ class World(val input: Input) {
         putPlatform(18,18,21)
         fillRow(21, GROUND)
         fillRow(22, DIRT)
+        tileMap[3][19] = RUBY_MAKER
+        tileMap[17][20] = PLAYER
+        tileMap[2][0] = GREEN_PORTAL
+        tileMap[2][38] = PURPLE_PORTAL
+        tileMap[20][0] = PURPLE_PORTAL
+        tileMap[20][38] = GREEN_PORTAL
     }
 
     private fun buildLevel() {
@@ -46,6 +54,10 @@ class World(val input: Input) {
                     EMPTY -> {}
                     DIRT, GROUND, LEFT_PLATFORM, CENTER_PLATFORM, RIGHT_PLATFORM ->
                         addTile(pos, type)
+                    RUBY_MAKER -> rubyMaker = RubyMaker
+                    GREEN_PORTAL -> addPortal(pos, "green")
+                    PURPLE_PORTAL -> addPortal(pos, "purple")
+                    PLAYER -> player = Player(pos + Vec2(-32f, 30f), platforms, portals, input)
                 }
             }
         }
@@ -69,6 +81,61 @@ class World(val input: Input) {
 
     private fun addPortal(pos: Vec2, color: String) {
         portals.add(Portal(pos, color))
+    }
+
+    fun spwanZombie(minSpeed: Int, maxSpeed: Int) {
+        zombies.add(Zombie(platforms, portals, minSpeed, maxSpeed))
+    }
+
+    fun spawnRuby() {
+        rubies.add(Ruby(platforms, portals))
+    }
+
+    fun spawnBullet(b: Bullet) {
+        bullets.add(b)
+    }
+
+    fun clearAll() {
+        zombies.clear()
+        bullets.clear()
+        rubies.clear()
+    }
+
+    fun drawLevel(surface: Surface) {
+        surface.drawImage(background, screen, false)
+        for (t in tiles) t.draw(surface)
+    }
+
+    fun drawActions(surface: Surface) {
+        rubyMaker.draw(surface)
+        for (p in portals) p.draw(surface)
+        player.draw(surface)
+        for (b in bullets) b.draw(surface)
+        for (z in zombies) z.draw(surface)
+        for (r in rubies) r.draw(surface)
+    }
+
+    fun step() {
+        if (game.paused) {
+            if (input.justPressed(Action.ACCEPT)) game.resume()
+            input.endTick()
+            return
+        }
+        if (input.justPressed(Action.JUMP)) player.jump()
+        if (input.justPressed(Action.FIRE)) spawnBullet(player.fire())
+
+        rubyMaker.update()
+        for (p in portals) p.update()
+        player.update()
+        for (b in bullets) b.update()
+        for (z in zombies) z.update()
+        for (r in rubies) r.update()
+        game.update()
+
+        bullets.removeAll { !it.alive }
+        zombies.removeAll { !it.alive }
+        rubies.removeAll { !it.alive }
+        input.endTick()
     }
 
     companion object {
