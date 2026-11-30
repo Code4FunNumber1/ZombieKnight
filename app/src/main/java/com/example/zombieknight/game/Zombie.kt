@@ -17,7 +17,7 @@ class Zombie (
 
     private val hitSound = addSound("zombie_hit")
 
-    private val kickSound = addSound("zombie_kick")
+    val kickSound = addSound("zombie_kick")
 
     private val portalSound = addSound("portal_sound")
 
@@ -101,6 +101,12 @@ class Zombie (
         }
     }
 
+    fun die() {
+        hitSound.play()
+        isDead = true
+        animateDeath = true
+        currentSprite = 0f
+    }
 
     companion object {
         val VERTICAL_ACCELERATION = Vec2(0f, 3f)
