@@ -2,40 +2,45 @@ package com.example.zombieknight.game
 
 import com.example.zombieknight.game.Type.*
 
+
 class World(val input: Input) {
 
     val tileMap = Array(ROWS) {
         Array(COLS) { EMPTY }
     }
 
-    val tiles = mutableSetOf<Tile>()
+    val tiles = mutableListOf<Tile>()
     val platforms = mutableListOf<Tile>()
     val portals = mutableListOf<Portal>()
     val bullets = mutableListOf<Bullet>()
     val rubies = mutableListOf<Ruby>()
     val zombies = mutableListOf<Zombie>()
-    lateinit var rubyMaker : RubyMaker
-    lateinit var player : Player
+    lateinit var rubyMaker: RubyMaker
+    lateinit var player: Player
+    val game: Game
+
     private val background = Assets.image("background.png")
 
-    private val screen = Rect(Vec2(0f, 0f), Vec2(Entity.WINDOW_WIDTH, Entity.WINDOW_HEIGHT))
+    private val screen = Rect(Vec2(0f, 0f),
+        Vec2(Entity.WINDOW_WIDTH, Entity.WINDOW_HEIGHT))
 
     init {
         makeMap()
         buildLevel()
-        //game = Game(this, player)
-        //game.pauseGame("Zombie Knight",
+        game = Game(this, player)
+        game.pauseGame("Zombie Knight",
+            "tap or press Enter to Begin", null)
     }
 
     private fun makeMap() {
-        putPlatform(3,0,14)
-        putPlatform(3,25,39)
-        putPlatform(8,11,28)
-        putPlatform(10,0,5)
-        putPlatform(10,34,39)
-        putPlatform(15,0,15)
-        putPlatform(15,24,39)
-        putPlatform(18,18,21)
+        putPlatform(3, 0, 14)
+        putPlatform(3, 25, 39)
+        putPlatform(8, 11, 28)
+        putPlatform(10, 0, 5)
+        putPlatform(10, 34, 39)
+        putPlatform(15, 0, 15)
+        putPlatform(15, 24, 39)
+        putPlatform(18, 18, 21)
         fillRow(21, GROUND)
         fillRow(22, DIRT)
         tileMap[3][19] = RUBY_MAKER
@@ -48,16 +53,17 @@ class World(val input: Input) {
 
     private fun buildLevel() {
         for (row in tileMap.indices) {
-            for (col in tileMap[row].indices){
+            for (col in tileMap[row].indices) {
                 val pos = Vec2(col * Tile.SIZE.x, row * Tile.SIZE.y)
                 when (val type = tileMap[row][col]) {
                     EMPTY -> {}
                     DIRT, GROUND, LEFT_PLATFORM, CENTER_PLATFORM, RIGHT_PLATFORM ->
                         addTile(pos, type)
+
                     RUBY_MAKER -> rubyMaker = RubyMaker
                     GREEN_PORTAL -> addPortal(pos, "green")
                     PURPLE_PORTAL -> addPortal(pos, "purple")
-                    PLAYER -> player = Player(pos + Vec2(-32f, 30f), platforms, portals, input)
+                    PLAYER -> player = Player(pos + Vec2(-32f, 32f), platforms, portals, input)
                 }
             }
         }
@@ -70,7 +76,7 @@ class World(val input: Input) {
     }
 
     private fun fillRow(row: Int, type: Type) {
-        for (col in 0..<COLS) tileMap[row][col] = RIGHT_PLATFORM
+        for (col in 0..<COLS) tileMap[row][col] = type
     }
 
     private fun addTile(pos: Vec2, type: Type) {
@@ -83,7 +89,7 @@ class World(val input: Input) {
         portals.add(Portal(pos, color))
     }
 
-    fun spwanZombie(minSpeed: Int, maxSpeed: Int) {
+    fun spawnZombie(minSpeed: Int, maxSpeed: Int) {
         zombies.add(Zombie(platforms, portals, minSpeed, maxSpeed))
     }
 
@@ -101,12 +107,17 @@ class World(val input: Input) {
         rubies.clear()
     }
 
+    fun draw(surface: Surface) {
+        drawLevel(surface)
+        drawActors(surface)
+    }
+
     fun drawLevel(surface: Surface) {
         surface.drawImage(background, screen, false)
         for (t in tiles) t.draw(surface)
     }
 
-    fun drawActions(surface: Surface) {
+    fun drawActors(surface: Surface) {
         rubyMaker.draw(surface)
         for (p in portals) p.draw(surface)
         player.draw(surface)
@@ -136,10 +147,13 @@ class World(val input: Input) {
         zombies.removeAll { !it.alive }
         rubies.removeAll { !it.alive }
         input.endTick()
+
     }
+
 
     companion object {
         const val ROWS = 23
         const val COLS = 40
     }
+
 }

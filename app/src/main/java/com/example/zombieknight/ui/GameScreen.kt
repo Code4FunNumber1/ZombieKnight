@@ -9,16 +9,18 @@ import com.example.zombieknight.game.Input
 import com.example.zombieknight.game.World
 
 private const val TICK_NANO = 1_000_000_000L / 60
-private val GREEN = Color(25, 200, 25)
+private val GREEN = Color(25, 200, 25);
 
-class GamesFonts(val pixel: FontFamily, val title: FontFamily)
+class GameFonts(val pixel: FontFamily, val title: FontFamily)
+
 
 @Composable
 fun GameScreen(
     world: World,
     input: Input,
-    texture: TextureStore,
-    fonts: GamesFonts) {
+    textures: TextureStore,
+    font: GameFonts
+) {
 
     var hud by remember { mutableStateOf(world.game.hud()) }
 

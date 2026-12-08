@@ -1,8 +1,6 @@
 package com.example.zombieknight.game
 
-import android.os.Message
-import com.example.zombieknight.game.Game.`<no name provided>`.STARTING_ROUND_TIME
-import com.example.zombieknight.game.Game.`<no name provided>`.STARTING_ZOMBIE_CREATION_TIME
+import kotlin.math.min
 
 data class HudState(
     val score: Int,
@@ -57,12 +55,10 @@ class Game(private val world: World, private val player: Player) {
         checkGameOver()
     }
 
-    fun hud() {
-        HudState(score, player.health, roundNumber, roundTime, paused, mainText, subText)
-    }
+    fun hud() = HudState(score, player.health, roundNumber, roundTime, paused, mainText, subText)
 
     private fun addZombie() {
-        if (roundTime % zombieCreationTime == 0) world.spwanZombie(roundNumber, 5 + roundNumber)
+        if (roundTime % zombieCreationTime == 0) world.spawnZombie(roundNumber, 5 + roundNumber)
     }
 
     private fun checkCollisions() {
@@ -84,8 +80,9 @@ class Game(private val world: World, private val player: Player) {
                     world.spawnRuby()
                 } else {
                     player.health -= 20
-                    player.hitsound.play()
+                    player.hitSound.play()
                     player.pos.x -= 256 * z.direction
+                    player.setBottomLeft(player.pos)
                 }
             }
         }
@@ -99,13 +96,13 @@ class Game(private val world: World, private val player: Player) {
             }
         }
 
-        for (z in world.zombies) {
+        for (z in world.zombies.toList()) {
             if (z.alive && !z.isDead) {
                 for (r in world.rubies) {
                     if (r.alive && z.rect.intersects(r.rect)) {
                         r.alive = false
                         lostRubySound.play()
-                        world.spwanZombie(roundNumber, 5 + roundNumber)
+                        world.spawnZombie(roundNumber, 5 + roundNumber)
                     }
                 }
             }
@@ -129,7 +126,7 @@ class Game(private val world: World, private val player: Player) {
     private fun startNewRound() {
         roundNumber += 1
         if (roundNumber < STARTING_ZOMBIE_CREATION_TIME) zombieCreationTime -= 1
-        roundNumber = STARTING_ROUND_TIME
+        roundTime = STARTING_ROUND_TIME
         world.clearAll()
         player.reset()
         pauseGame(
@@ -139,7 +136,7 @@ class Game(private val world: World, private val player: Player) {
         )
     }
 
-    fun pauseGame(mainMessage: String, subMessage: String, then: (() -> Unit)?) {
+    fun pauseGame(mainMessage: String, subMessage: String , then: (() -> Unit)?) {
         music.pause()
         mainText = mainMessage
         subText = subMessage
@@ -157,15 +154,17 @@ class Game(private val world: World, private val player: Player) {
         score = 0
         roundNumber = 1
         roundTime = STARTING_ROUND_TIME
-        zombieCreationTime= STARTING_ZOMBIE_CREATION_TIME
+        zombieCreationTime = STARTING_ZOMBIE_CREATION_TIME
         player.health = Player.STARTING_HEALTH
         player.reset()
         world.clearAll()
         music.play()
     }
 
+
     companion object {
         const val STARTING_ROUND_TIME = 30
         const val STARTING_ZOMBIE_CREATION_TIME = 5
     }
+
 }

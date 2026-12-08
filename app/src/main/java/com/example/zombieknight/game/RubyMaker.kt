@@ -1,6 +1,6 @@
 package com.example.zombieknight.game
 
-object RubyMaker :
+class RubyMaker(pos: Vec2) :
         Entity(Vec2(64f, 64f)) {
 
     private val frames = loadTiles("ruby", 7)
