@@ -148,6 +148,7 @@ class Game(private val world: World, private val player: Player) {
         paused = false
         if (music.playing) music.resume() else music.play()
         onResume?.invoke()
+        onResume = null
     }
 
     private fun resetGame() {

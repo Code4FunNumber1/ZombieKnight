@@ -7,13 +7,14 @@ class Portal(
 
     private val frames = loadTiles("portals/$color", 22)
 
-    init {
+    init{
         currentSprite = frames.indices.random().toFloat()
         showTexture(frames[currentSprite.toInt()])
         setBottomLeft(pos)
     }
 
-    fun update() {
+    fun update(){
         animate(frames, 0.2f)
     }
+
 }

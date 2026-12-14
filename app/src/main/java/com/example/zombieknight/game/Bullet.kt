@@ -3,12 +3,12 @@ package com.example.zombieknight.game
 import kotlin.math.abs
 
 class Bullet(
-    center : Vec2,
-    facingLeft : Boolean = false
+    center: Vec2,
+    facingLeft: Boolean = false
 ) : Entity(Vec2(32f, 32f)) {
 
     private val vx: Float = if (facingLeft) -VELOCITY else VELOCITY
-    private val startingX : Float
+    private val startingX: Float
     var alive = true
 
     init {
@@ -20,7 +20,7 @@ class Bullet(
 
     fun update() {
         rect.pos.x += vx
-        if(abs(rect.pos.x - startingX) > RANGE)
+        if (abs(rect.pos.x - startingX) > RANGE)
             alive = false
     }
 
@@ -28,4 +28,6 @@ class Bullet(
         const val VELOCITY = 20f
         const val RANGE = 500f
     }
+
+
 }

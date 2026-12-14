@@ -1,13 +1,13 @@
 package com.example.zombieknight.game
 
 class RubyMaker(pos: Vec2) :
-        Entity(Vec2(64f, 64f)) {
+    Entity(Vec2(64f, 64f)) {
 
     private val frames = loadTiles("ruby", 7)
 
     init {
         showTexture(frames[0])
-        setBottomLeft(Vec2(20 * 32f, 0f))
+        setBottomLeft(pos)
     }
 
     fun update() {

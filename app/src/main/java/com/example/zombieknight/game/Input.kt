@@ -22,9 +22,11 @@ class Input {
         held.add(action)
     }
 
-    fun releaseAction() = held.remove(action)
+    fun releaseAction(action: Action) = held.remove(action)
 
-    fun releaseAll(action: Action) = held.clear()
+    fun releaseAll() = held.clear()
 
     fun endTick() = pressed.clear()
+
+
 }

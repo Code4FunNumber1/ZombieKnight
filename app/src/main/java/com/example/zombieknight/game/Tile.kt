@@ -18,12 +18,12 @@ enum class Type {
 }
 
 class Tile(pos: Vec2, val type: Type) :
-    Entity(Vec2(32f, 32f)){
+    Entity(Vec2(32f, 32f)) {
 
     val isPlatform get() = type != DIRT && type != EMPTY
 
     init {
-        showTexture("")
+        showTexture(Assets.image("tiles/Tile (${type.ordinal}).png"))
         setTopLeft(pos)
     }
 
